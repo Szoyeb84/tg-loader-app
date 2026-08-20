@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TG Loaders Pro</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: #0d0e15; color: white; padding: 15px; }
+        .header { background: #161822; padding: 15px; border-radius: 12px; margin-bottom: 15px; display: flex; justify-content: space-between; border: 1px solid #252a3d; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 10px; background: #1a1c29; border: none; color: white; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .tab-btn.active { background: linear-gradient(45deg, #00E5FF, #0072ff); }
+        .card { background: #161822; padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #252a3d; }
+        .btn { background: linear-gradient(45deg, #00E5FF, #0072ff); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: bold; width: 100%; margin-top: 8px; cursor: pointer; }
+        select { width: 100%; padding: 12px; background: #0d0e15; color: white; border: 1px solid #252a3d; border-radius: 8px; margin-top: 8px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h3>🪙 Balance: <span id="coinDisplay">0</span></h3>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('loaders')">🔥 LOADERS</button>
+        <button class="tab-btn" onclick="showTab('tasks')">🎁 TASKS</button>
+    </div>
+
+    <!-- Loaders Section -->
+    <div id="tab-loaders">
+        <div id="loadersContainer">Loading loaders...</div>
+    </div>
+
+    <!-- Tasks Section -->
+    <div id="tab-tasks" class="hidden">
+        <div class="card">
+            <h3>Request VIP Key</h3>
+            <select id="loaderSelect"></select>
+            <button class="btn" onclick="submitRequest()">🚀 SUBMIT REQUEST</button>
+        </div>
+        <div class="card">
+            <h3>Earn Coins</h3>
+            <button class="btn" onclick="rewardUser()">🎥 WATCH AD FOR 10 COINS</button>
+        </div>
+    </div>
+
+    <script>
+        const GIST_URL = "https://gist.githubusercontent.com/Szoyeb84/cd1c0733400d1dc69d5e15d88d4568ee/raw/update.json";
+        const FIREBASE_URL = "https://keysystem-6b958-default-rtdb.firebaseio.com";
+
+        // Tab Switching
+        function showTab(tab) {
+            document.getElementById('tab-loaders').classList.toggle('hidden', tab !== 'loaders');
+            document.getElementById('tab-tasks').classList.toggle('hidden', tab !== 'tasks');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.innerText.includes(tab.toUpperCase())));
+        }
+
+        // Fetch Gist Data
+        fetch(GIST_URL)
+            .then(res => res.json())
+            .then(data => {
+                let container = document.getElementById('loadersContainer');
+                let select = document.getElementById('loaderSelect');
+                container.innerHTML = "";
+                data.loaders.forEach(l => {
+                    container.innerHTML += `
+                        <div class="card">
+                            <h3>${l.displayName}</h3>
+                            <p style="color:#8F96A0; font-size:12px;">Status: ${l.status}</p>
+                            <button class="btn" onclick="window.open('${l.apkUrl}', '_blank')">📥 DOWNLOAD</button>
+                        </div>
+                    `;
+                    select.innerHTML += `<option value="${l.displayName}">${l.displayName}</option>`;
+                });
+            });
+
+        function rewardUser() {
+            let d = document.getElementById('coinDisplay');
+            d.innerText = parseInt(d.innerText) + 10;
+            alert("10 Coins Added!");
+        }
+
+        function submitRequest() {
+            let loader = document.getElementById('loaderSelect').value;
+            fetch(`${FIREBASE_URL}/key_requests.json`, {
+                method: 'POST',
+                body: JSON.stringify({ loader: loader, status: "pending", time: Date.now() })
+            }).then(() => alert("Request sent for " + loader + "!"));
+        }
+    </script>
+</body>
+</html>
